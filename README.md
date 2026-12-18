@@ -143,3 +143,13 @@ install-web.sh --dir ~/AshareDashu-web \
 
 - macOS（Apple Silicon arm64 / Intel x86_64）
 - Linux（x86_64 / arm64）
+
+### PRD 备份工具安装
+
+从指定 backup-vX.Y.Z Release 安装。目标目录须由运行账户可写。
+
+```sh
+curl -fsSL "https://github.com/dinner3000/dashu-installer/releases/download/$BACKUP_VERSION/install-backup.sh" | sh -s -- --version "$BACKUP_VERSION"
+```
+
+支持 `--dir`、`--bundle` 与 `--sha256-file` 成对离线安装，以及 `--rollback <版本>`。配置与凭据保留在安装根的 config 和 credentials 目录。

@@ -4,7 +4,7 @@ set -eu
 
 REPO="dinner3000/dashu-installer"
 DEFAULT_TARGET_DIR="${HOME}/AshareDashu-web"
-WEB_DEFAULT_VERSION="web-v0.2.8"
+WEB_DEFAULT_VERSION="web-v0.2.28"
 
 log() { printf '[installer-web] %s\n' "$1" >&2; }
 fail() { printf '错误 [%s]: %s\n' "$1" "$2" >&2; exit 1; }

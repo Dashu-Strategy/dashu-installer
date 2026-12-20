@@ -105,15 +105,10 @@ main() {
     TMP_DIR="$(mktemp -d 2>/dev/null || mktemp -d -t 'dashu-bundle')"
     trap 'rm -rf "${TMP_DIR}"' EXIT INT TERM
 
-    if [ -n "${VERSION}" ]; then
-      BUNDLE_URL="https://github.com/${REPO}/releases/download/${VERSION}/dashu-${VERSION}.tar.gz"
-      ARCHIVE_FILE="${TMP_DIR}/dashu-${VERSION}.tar.gz"
-      log "正在下载 Dashu 发行包 (${VERSION})…"
-    else
-      BUNDLE_URL="https://github.com/${REPO}/releases/latest/download/dashu-latest.tar.gz"
-      ARCHIVE_FILE="${TMP_DIR}/dashu-latest.tar.gz"
-      log "正在下载最新版 Dashu 发行包…"
-    fi
+    VERSION="${VERSION:-v0.2.12}"
+    BUNDLE_URL="https://github.com/${REPO}/releases/download/${VERSION}/dashu-${VERSION}.tar.gz"
+    ARCHIVE_FILE="${TMP_DIR}/dashu-${VERSION}.tar.gz"
+    log "正在下载 Dashu 发行包 (${VERSION})…"
 
     if ! curl -fL "${BUNDLE_URL}" -o "${ARCHIVE_FILE}"; then
       fail "DOWNLOAD_FAILED" "下载 Dashu 发行包失败 (${BUNDLE_URL})，请检查网络连接或版本号。"

@@ -19,6 +19,17 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 def check(path):
     subprocess.run([sys.executable, '-c', 'import yaml, dashu_backup.create, dashu_backup.restore, dashu_backup.upgrade'], cwd=path, check=True, env={**os.environ, 'PYTHONPATH': str(path)})
+def recovery_seed(release, destination, custom):
+    if os.path.lexists(destination):
+        return None
+    if custom:
+        return read_recovery_config(release, Path(custom))
+    preset = release / "dashu_backup/examples/recovery.default.yml"
+    if not preset.exists():  # older releases
+        return None
+    home = json.dumps(str(Path.home()), ensure_ascii=False)[1:-1]
+    return validate_seed(release, preset.read_text().replace("@HOME@", home).encode())
+
 def read_recovery_config(release, path):
     info = path.lstat()
     if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid()
@@ -26,7 +37,9 @@ def read_recovery_config(release, path):
         raise ValueError('recovery config must be a private regular file owned by the installer user')
     if path.suffix.lower() not in ('.yaml', '.yml'):
         raise ValueError('recovery config must be YAML')
-    data = path.read_bytes()
+    return validate_seed(release, path.read_bytes())
+
+def validate_seed(release, data):
     subprocess.run(
         [sys.executable, '-c',
          'import sys, yaml; from dashu_backup.recovery_drill import validate_interactive_config; '
@@ -84,12 +97,10 @@ def main():
                 raise ValueError('Python 3.12 and age required')
             check(stage)
             recovery = root / 'config' / 'recovery.yml'
-            seed = None
-            if a.recovery_config and not os.path.lexists(recovery):
-                try:
-                    seed = read_recovery_config(stage, Path(a.recovery_config))
-                except subprocess.CalledProcessError:
-                    raise ValueError('invalid recovery configuration') from None
+            try:
+                seed = recovery_seed(stage, recovery, a.recovery_config)
+            except subprocess.CalledProcessError:
+                raise ValueError('invalid recovery configuration') from None
             target = releases / v
             if target.exists():
                 if (target / '.bundle-sha256').read_text() != expected:

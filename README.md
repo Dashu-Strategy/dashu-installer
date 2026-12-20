@@ -26,8 +26,8 @@ curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/ins
 # 指定安装目标父目录（默认 ~/AshareDashu）
 curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install.sh | sh -s -- --dir ~/MyDashu
 
-# 指定安装特定发行包版本（默认下载 v0.2.12）
-curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install.sh | sh -s -- --version v0.2.12
+# 指定安装特定发行包版本（默认下载 v0.2.13）
+curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install.sh | sh -s -- --version v0.2.13
 
 # 从本地发行包安装（离线部署或发布前预检，跳过网络下载发行包）
 curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install.sh | sh -s -- --bundle /path/to/dashu-latest.tar.gz
@@ -77,15 +77,15 @@ Web 包独立于 CLI 包发布。`install-web.sh` 会读取 `web-release.json`�
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install-web.sh | sh -s -- \
-  --dir ~/AshareDashu-web --version web-v0.2.28
+  --dir ~/AshareDashu-web --version web-v0.2.29
 ```
 
-默认版本固定为 `web-v0.2.28`，不使用 `/releases/latest`。CLI 默认固定为 `v0.2.12`，避免备份工具发行改变下载目标。重复安装/回归使用本地缓存资产：
+默认版本固定为 `web-v0.2.29`，不使用 `/releases/latest`。CLI 默认固定为 `v0.2.13`，避免备份工具发行改变下载目标。重复安装/回归使用本地缓存资产：
 
 ```bash
 install-web.sh --dir ~/AshareDashu-web \
-  --bundle ~/dashu-release-cache/web/dashu-web-v0.2.28.tar.gz \
-  --cli-bundle ~/dashu-release-cache/cli/dashu-v0.2.12.tar.gz \
+  --bundle ~/dashu-release-cache/web/dashu-web-v0.2.29.tar.gz \
+  --cli-bundle ~/dashu-release-cache/cli/dashu-v0.2.13.tar.gz \
   --skip-data
 ```
 
@@ -96,23 +96,23 @@ install-web.sh --dir ~/AshareDashu-web \
 - **全新安装（在线拉取 Raw 并构建 Cache）**：
   ```bash
   curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install-web.sh | sh -s -- \
-    --dir ~/AshareDashu-web --version web-v0.2.28 --update-raw
+    --dir ~/AshareDashu-web --version web-v0.2.29 --update-raw
   ```
 - **全新安装（使用本地 `raw.zip` 离线导入）**：
   ```bash
   curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install-web.sh | sh -s -- \
-    --dir ~/AshareDashu-web --version web-v0.2.28 --archive /path/to/raw.zip
+    --dir ~/AshareDashu-web --version web-v0.2.29 --archive /path/to/raw.zip
   ```
 - **日常升级（保留 Web 数据 + 保留 Raw/Cache，最常用）**：
   ```bash
   curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install-web.sh | sh -s -- \
-    --dir ~/AshareDashu-web --version web-v0.2.28 --skip-data
+    --dir ~/AshareDashu-web --version web-v0.2.29 --skip-data
   ```
 - **升级并更新/重建 Raw/Cache（保留 Web 数据）**：
   ```bash
   # 如需彻底重做行情，先停服并执行：rm -rf ~/AshareDashu-web/AshareDashuStrategy/data/*
   curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install-web.sh | sh -s -- \
-    --dir ~/AshareDashu-web --version web-v0.2.28 --update-raw
+    --dir ~/AshareDashu-web --version web-v0.2.29 --update-raw
   ```
 - **升级并重置 Web 数据（保留 Raw/Cache）**：
   ```bash
@@ -121,7 +121,7 @@ install-web.sh --dir ~/AshareDashu-web \
   cp data/tushare.token /tmp/tushare.token.bak && rm -rf data/*
   mkdir -p data && mv /tmp/tushare.token.bak data/tushare.token && chmod 600 data/tushare.token
   curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install-web.sh | sh -s -- \
-    --dir ~/AshareDashu-web --version web-v0.2.28 --skip-data
+    --dir ~/AshareDashu-web --version web-v0.2.29 --skip-data
   ```
 - **Web 数据与 Raw/Cache 全部清空重建**：停服后执行 `rm -rf ~/AshareDashu-web/data/* ~/AshareDashu-web/AshareDashuStrategy/data/*`，再按「全新安装」命令执行，并重新注入 `data/tushare.token` 与 `configs/email.credential`。
 
@@ -130,7 +130,7 @@ install-web.sh --dir ~/AshareDashu-web \
 - **首次生产安装**可显式传 `--env PROD`（自动写入 `DASHU_ENV_NAME=PROD` 与 `DJANGO_SECURE_COOKIES=1`）：
   ```bash
   curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install-web.sh | sh -s -- \
-    --dir ~/AshareDashu-web --version web-v0.2.28 --env PROD --update-raw
+    --dir ~/AshareDashu-web --version web-v0.2.29 --env PROD --update-raw
   ```
 - **已有生产环境升级**：只要 `.env` 中已设置 `DASHU_ENV_NAME=PROD`，日常升级（如 `--skip-data`）无需重复传 `--env PROD`，脚本会自动识别为 `PROD` 并保留 `DASHU_ENV_NAME=PROD`。
 - 识别为 `PROD` 后，脚本自动执行：

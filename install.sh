@@ -105,7 +105,7 @@ main() {
     TMP_DIR="$(mktemp -d 2>/dev/null || mktemp -d -t 'dashu-bundle')"
     trap 'rm -rf "${TMP_DIR}"' EXIT INT TERM
 
-    VERSION="${VERSION:-v0.2.12}"
+    VERSION="${VERSION:-v0.2.13}"
     BUNDLE_URL="https://github.com/${REPO}/releases/download/${VERSION}/dashu-${VERSION}.tar.gz"
     ARCHIVE_FILE="${TMP_DIR}/dashu-${VERSION}.tar.gz"
     log "正在下载 Dashu 发行包 (${VERSION})…"

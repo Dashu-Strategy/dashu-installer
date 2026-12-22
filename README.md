@@ -71,7 +71,9 @@ curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/ins
 
 ---
 
-## 三、Web 独立安装（测试/生产）
+## 三、Web 独立安装
+
+本节旧版命令用于非生产测试。生产请按下方正式包校验流程执行，禁止以清空数据方式升级。
 
 Web 包独立于 CLI 包发布。`install-web.sh` 会读取 `web-release.json`，下载固定版本的 CLI 运行时，再解压 Web 代码；Web 包本身不复制四个运行时仓库。
 
@@ -127,17 +129,7 @@ install-web.sh --dir ~/AshareDashu-web \
 
 ### 生产环境 (`PROD`) 自动识别与安全护栏
 
-- **首次生产安装**可显式传 `--env PROD`（自动写入 `DASHU_ENV_NAME=PROD` 与 `DJANGO_SECURE_COOKIES=1`）：
-  ```bash
-  curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install-web.sh | sh -s -- \
-    --dir ~/AshareDashu-web --version web-v0.2.29 --env PROD --update-raw
-  ```
-- **已有生产环境升级**：只要 `.env` 中已设置 `DASHU_ENV_NAME=PROD`，日常升级（如 `--skip-data`）无需重复传 `--env PROD`，脚本会自动识别为 `PROD` 并保留 `DASHU_ENV_NAME=PROD`。
-- 识别为 `PROD` 后，脚本自动执行：
-  1. 阻断 `DJANGO_DEBUG=1` 与弱/默认 `DJANGO_SECRET_KEY`（长度 `< 32`）；
-  2. 对非 `DJANGO_SECURE_COOKIES=1` 或非 `https://` 的 `DASHU_PUBLIC_BASE_URL` 输出告警；
-  3. 检测到已有 `data/app.sqlite3` 时，升级前自动备份 `data/` 到 `<安装目录>/backups/pre-upgrade-<YYYYMMDD-HHMMSS>/`；
-  4. 镜像构建完成后先平滑 `docker compose stop worker web` 再 `up -d`，降低 SQLite 写锁风险。
+先固定安装器的 Git 提交，取得正式回取输出的版本与 Web 摘要。首次安装指定 `--env PROD`。已有生产根按 `.env` 自动识别，拒绝降级。两种安装均须显式指定 `--version` 和 `--web-sha256`。已有生产根还须提供绝对路径 `--backup-config`，由升级控制器完成停服、加密备份、交接和复服。
 
 ## 支持平台
 
@@ -153,3 +145,9 @@ curl -fsSL "https://github.com/dinner3000/dashu-installer/releases/download/$BAC
 ```
 
 支持 `--dir`、`--bundle` 与 `--sha256-file` 成对离线安装，以及 `--rollback <版本>`。配置与凭据保留在安装根的 config 和 credentials 目录。
+
+## PRD 正式包校验
+
+生产安装使用已从 GitHub 回取并校验的版本化 Web 和 CLI 包。安装器要求显式指定 `--version` 和 `--web-sha256`。摘要来自独立回取验证结果。可用 `--bundle` 和 `--cli-bundle` 指定缓存文件。已有 PROD 还须提供绝对路径 `--backup-config`。
+
+新格式要求 Web 和 CLI 清单的源码身份及版本绑定一致。旧包仅适用于非生产历史用途。默认版本保持不变，正式生产必须显式指定新版本。

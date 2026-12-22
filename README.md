@@ -151,3 +151,21 @@ curl -fsSL "https://github.com/dinner3000/dashu-installer/releases/download/$BAC
 生产安装使用已从 GitHub 回取并校验的版本化 Web 和 CLI 包。安装器要求显式指定 `--version` 和 `--web-sha256`。摘要来自独立回取验证结果。可用 `--bundle` 和 `--cli-bundle` 指定缓存文件。已有 PROD 还须提供绝对路径 `--backup-config`。
 
 新格式要求 Web 和 CLI 清单的源码身份及版本绑定一致。旧包仅适用于非生产历史用途。默认版本保持不变，正式生产必须显式指定新版本。
+
+## 生产发布交接
+
+使用正式版本资产及其 SHA-256，固定安装器提交。按 DashuWeb 的 production-rebuild 手册准备环境和备份配置。已有 PROD 升级使用 install-web.sh 的 --env PROD、--skip-data、--version、--web-sha256、--bundle、--cli-bundle 和 --backup-config 参数。先确认备份锁与维护窗口。03:30 旧任务退役后保留独立备份定时器。实际密钥由受控渠道提供。
+
+生产交接时先从已批准的完整提交回取安装器，核对其 SHA-256。以下变量均为待填的已验证值，候选包不得用于生产。
+
+```sh
+git -C "$INSTALLER_REPO" show "$INSTALLER_SHA:install-web.sh" > "$HANDOFF/install-web.sh"
+printf '%s  %s\n' "$INSTALLER_SCRIPT_SHA256" "$HANDOFF/install-web.sh" | shasum -a 256 -c -
+printf '%s  %s\n' "$WEB_SHA256" "$WEB_BUNDLE" | shasum -a 256 -c -
+printf '%s  %s\n' "$CLI_SHA256" "$CLI_BUNDLE" | shasum -a 256 -c -
+sh "$HANDOFF/install-web.sh" --dir "$SITE_ROOT" --env PROD --skip-data \
+  --version "$WEB_VERSION" --web-sha256 "$WEB_SHA256" \
+  --bundle "$WEB_BUNDLE" --cli-bundle "$CLI_BUNDLE" --backup-config "$BACKUP_CONFIG"
+```
+
+BACKUP_CONFIG 使用受控的绝对路径。安装前确认 Web 清单绑定的 CLI 摘要与 CLI_SHA256 一致。运行手册中的检查并取得生产操作授权后才执行安装命令。03:30 旧任务退役需单独核对，不自动改写 crontab。

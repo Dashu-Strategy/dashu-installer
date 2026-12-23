@@ -46,7 +46,7 @@ def main():
                 shutil.copyfile(a.bundle, bundle)
                 shutil.copyfile(a.sha256_file, checksum)
             else:
-                base = 'https://github.com/dinner3000/dashu-installer/releases/download/' + v + '/dashu-backup-' + v + '.tar.gz'
+                base = 'https://github.com/Dashu-Strategy/dashu-installer/releases/download/' + v + '/dashu-backup-' + v + '.tar.gz'
                 urllib.request.urlretrieve(base, bundle)
                 urllib.request.urlretrieve(base + '.sha256', checksum)
             expected = checksum.read_text().split()[0]

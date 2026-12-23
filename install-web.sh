@@ -2,7 +2,7 @@
 # Dashu Web 终端安装入口（公开 Release，无需 GitHub 认证）
 set -eu
 
-REPO="dinner3000/dashu-installer"
+REPO="Dashu-Strategy/dashu-installer"
 DEFAULT_TARGET_DIR="${HOME}/AshareDashu-web"
 WEB_DEFAULT_VERSION="web-v0.2.29"
 

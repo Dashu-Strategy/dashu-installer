@@ -4,7 +4,7 @@
 set -eu
 
 GH_STABLE_VERSION="2.62.0"
-OWNER="dinner3000"
+OWNER="Dashu-Strategy"
 STRATEGY_REPO="AshareDashuStrategy"
 GH_BIN=""
 

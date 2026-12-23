@@ -2,6 +2,14 @@
 
 Dashu 项目集一键自举安装器（macOS / Linux）。
 
+## 发行产物对照表
+
+| 产物 | 标签前缀 | 安装脚本 | 适用对象 |
+|---|---|---|---|
+| Dashu CLI 运行时包 | `v*` | `install.sh` | 终端用户、本地回测/实盘日扫及 Web 运行时依赖 |
+| DashuWeb 应用包 | `web-v*` | `install-web.sh` | UAT / PRD Web 服务与 Huey 后台任务（绑定指定 CLI 版本） |
+| PRD 独立备份工具 | `backup-v*` | `install-backup.sh` | 105 宿主定时本地加密备份与双云投递 |
+
 提供两种安装部署通道：
 1. **终端用户一键安装**（面向普通用户）：零 GitHub 账号门槛、免 Token、公开免密下载预构建生产包并完成端到端数据与策略可用性核验；
 2. **开发者模式安装**（面向项目开发者）：自动检测或补齐 GitHub CLI (`gh`)，引导个人账号浏览器授权，克隆 4 个私有仓库并配置完整开发环境。
@@ -15,7 +23,7 @@ Dashu 项目集一键自举安装器（macOS / Linux）。
 在终端中直接运行：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install.sh | sh
 ```
 
 ### 常用选项
@@ -24,16 +32,16 @@ curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/ins
 
 ```bash
 # 指定安装目标父目录（默认 ~/AshareDashu）
-curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install.sh | sh -s -- --dir ~/MyDashu
+curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install.sh | sh -s -- --dir ~/MyDashu
 
 # 指定安装特定发行包版本（默认下载 v0.2.13）
-curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install.sh | sh -s -- --version v0.2.13
+curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install.sh | sh -s -- --version v0.2.13
 
 # 从本地发行包安装（离线部署或发布前预检，跳过网络下载发行包）
-curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install.sh | sh -s -- --bundle /path/to/dashu-latest.tar.gz
+curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install.sh | sh -s -- --bundle /path/to/dashu-latest.tar.gz
 
 # 本地若已有 raw.zip 行情归档，直接旁路导入跳过 1.8GB 网络下载
-curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install.sh | sh -s -- --archive /path/to/raw.zip
+curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install.sh | sh -s -- --archive /path/to/raw.zip
 ```
 
 ### 终端用户部署流程
@@ -54,12 +62,12 @@ curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/ins
 ### 权限前置准备
 本项目核心仓库为私有仓库：
 - 开发者**不需要也不应向任何人索取 Token/PAT**；
-- 请联系项目 Owner（`dinner3000`）将你的个人 GitHub 账号添加为协作者（Collaborator）；
+- 请联系项目 Owner（`Dashu-Strategy`）将你的个人 GitHub 账号添加为协作者（Collaborator）；
 - 获得授权后，直接使用你自己的 GitHub 账号即可完成全流程部署。
 
 ### 开发者安装命令
 ```bash
-curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install-dev.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install-dev.sh | sh
 ```
 
 ### 开发者部署流程
@@ -78,7 +86,7 @@ curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/ins
 Web 包独立于 CLI 包发布。`install-web.sh` 会读取 `web-release.json`，下载固定版本的 CLI 运行时，再解压 Web 代码；Web 包本身不复制四个运行时仓库。
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install-web.sh | sh -s -- \
+curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install-web.sh | sh -s -- \
   --dir ~/AshareDashu-web --version web-v0.2.29
 ```
 
@@ -97,23 +105,23 @@ install-web.sh --dir ~/AshareDashu-web \
 
 - **全新安装（在线拉取 Raw 并构建 Cache）**：
   ```bash
-  curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install-web.sh | sh -s -- \
+  curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install-web.sh | sh -s -- \
     --dir ~/AshareDashu-web --version web-v0.2.29 --update-raw
   ```
 - **全新安装（使用本地 `raw.zip` 离线导入）**：
   ```bash
-  curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install-web.sh | sh -s -- \
+  curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install-web.sh | sh -s -- \
     --dir ~/AshareDashu-web --version web-v0.2.29 --archive /path/to/raw.zip
   ```
 - **日常升级（保留 Web 数据 + 保留 Raw/Cache，最常用）**：
   ```bash
-  curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install-web.sh | sh -s -- \
+  curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install-web.sh | sh -s -- \
     --dir ~/AshareDashu-web --version web-v0.2.29 --skip-data
   ```
 - **升级并更新/重建 Raw/Cache（保留 Web 数据）**：
   ```bash
   # 如需彻底重做行情，先停服并执行：rm -rf ~/AshareDashu-web/AshareDashuStrategy/data/*
-  curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install-web.sh | sh -s -- \
+  curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install-web.sh | sh -s -- \
     --dir ~/AshareDashu-web --version web-v0.2.29 --update-raw
   ```
 - **升级并重置 Web 数据（保留 Raw/Cache）**：
@@ -122,7 +130,7 @@ install-web.sh --dir ~/AshareDashu-web \
   docker compose -f DashuWeb/deploy/compose.release.yml down
   cp data/tushare.token /tmp/tushare.token.bak && rm -rf data/*
   mkdir -p data && mv /tmp/tushare.token.bak data/tushare.token && chmod 600 data/tushare.token
-  curl -fsSL https://raw.githubusercontent.com/dinner3000/dashu-installer/main/install-web.sh | sh -s -- \
+  curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install-web.sh | sh -s -- \
     --dir ~/AshareDashu-web --version web-v0.2.29 --skip-data
   ```
 - **Web 数据与 Raw/Cache 全部清空重建**：停服后执行 `rm -rf ~/AshareDashu-web/data/* ~/AshareDashu-web/AshareDashuStrategy/data/*`，再按「全新安装」命令执行，并重新注入 `data/tushare.token` 与 `configs/email.credential`。
@@ -141,7 +149,7 @@ install-web.sh --dir ~/AshareDashu-web \
 从指定 backup-vX.Y.Z Release 安装。目标目录须由运行账户可写。
 
 ```sh
-curl -fsSL "https://github.com/dinner3000/dashu-installer/releases/download/$BACKUP_VERSION/install-backup.sh" | sh -s -- --version "$BACKUP_VERSION"
+curl -fsSL "https://github.com/Dashu-Strategy/dashu-installer/releases/download/$BACKUP_VERSION/install-backup.sh" | sh -s -- --version "$BACKUP_VERSION"
 ```
 
 支持 `--dir`、`--bundle` 与 `--sha256-file` 成对离线安装，以及 `--rollback <版本>`。配置与凭据保留在安装根的 config 和 credentials 目录。

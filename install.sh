@@ -3,7 +3,7 @@
 # 适用于终端用户：无需 GitHub 账号，公开直接免密下载并安装发行包。
 set -eu
 
-REPO="dinner3000/dashu-installer"
+REPO="Dashu-Strategy/dashu-installer"
 DEFAULT_TARGET_DIR="${HOME}/AshareDashu"
 
 log() {

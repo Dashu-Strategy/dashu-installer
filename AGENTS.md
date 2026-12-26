@@ -1,6 +1,6 @@
 # dashu-installer 开发约束
 
-公共治理权威源：[需求授权与最小充分设计](../AshareDashuStrategy/docs/00-governance/change-control.md#requirement-authorization) · 全局状态：[project-status.md](../AshareDashuStrategy/plans/project-status.md)。
+公共治理权威源：[需求授权与最小充分设计](../AshareDashuStrategy/docs/00-governance/change-control.md#requirement-authorization) · 全局状态：[project-status.md](../AshareDashuStrategy/plans/project-status.md) · 项目集全景：[system-panorama.md](../AshareDashuStrategy/docs/00-overview/system-panorama.md)。
 
 - **职责边界**：统一托管 CLI（`v*`）、Web（`web-v*`）和独立备份工具（`backup-v*`）的公开安装器与发行包；正式包由 `AshareDashuStrategy/tools/formal_release.py` 或 `DashuWeb/scripts/build_backup_release.py` 发布。
 - **安全与校验红线**：保持显式版本 + SHA-256 强校验语义，不回退 `/releases/latest`；严禁提交任何密钥、凭据或真实账单。

@@ -1,170 +1,116 @@
 # Dashu Installer
 
-Dashu 项目集一键自举安装器（macOS / Linux）。
+Dashu 项目集统一公开安装器与发行包托管仓库（macOS / Linux：Apple Silicon arm64、Intel x86_64、Linux x86_64 / arm64）。
+
+## 快速导航（双栏入口）
+
+| 终端用户（免 GitHub 账号） | 开发者 / 协作者（4 仓源码） |
+|---|---|
+| [CLI 一键安装 (`install.sh`)](#cli-install) | [开发者一键安装 (`install-dev.sh`)](#dev-install) |
+| [Web 安装与升级 (`install-web.sh`)](#web-install) | [安装参数与前置依赖](#prerequisites) |
+| [独立备份工具 (`install-backup.sh`)](#backup-install) | [常见安装报错排查](#troubleshooting) |
 
 ## 发行产物对照表
 
 | 产物 | 标签前缀 | 安装脚本 | 适用对象 |
 |---|---|---|---|
 | Dashu CLI 运行时包 | `v*` | `install.sh` | 终端用户、本地回测/实盘日扫及 Web 运行时依赖 |
-| DashuWeb 应用包 | `web-v*` | `install-web.sh` | UAT / PRD Web 服务与 Huey 后台任务（绑定指定 CLI 版本） |
-| PRD 独立备份工具 | `backup-v*` | `install-backup.sh` | 105 宿主定时本地加密备份与双云投递 |
-
-提供两种安装部署通道：
-1. **终端用户一键安装**（面向普通用户）：零 GitHub 账号门槛、免 Token、公开免密下载预构建生产包并完成端到端数据与策略可用性核验；
-2. **开发者模式安装**（面向项目开发者）：自动检测或补齐 GitHub CLI (`gh`)，引导个人账号浏览器授权，克隆 4 个私有仓库并配置完整开发环境。
+| DashuWeb 应用包 | `web-v*` | `install-web.sh` | UAT / PRD Web 服务与 Huey 后台任务（从 `web-release.json` 读取配套 CLI 版本） |
+| 独立备份工具 | `backup-v*` | `install-backup.sh` | 定时本地加密备份与双云投递 |
 
 ---
 
-## 一、终端用户快速开始（推荐）
+<a id="cli-install"></a>
 
-适用于只想运行策略回测、日常实盘日扫的终端用户。**无需任何 GitHub 账号或私有仓库权限**。
+## 一、终端用户 CLI 安装 (`install.sh`)
 
-在终端中直接运行：
+适用于运行策略回测与日常实盘日扫的终端用户，**无需 GitHub 账号或私有仓库权限**。
 
-```bash
+```sh
 curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install.sh | sh
 ```
 
-### 常用选项
+常用参数（通过 `sh -s --` 传递）：
 
-可以通过 `-s --` 传递参数：
+| 参数 | 说明 |
+|---|---|
+| `--dir <path>` | 安装目标目录（默认 `~/AshareDashu`） |
+| `--version <vX.Y.Z>` | 显式指定 CLI 发行包版本（与 `--bundle` 互斥；脚本内默认兜底值可能滞后，建议显式指定最新正式版） |
+| `--bundle <file>` | 使用本地发行包 `dashu-vX.Y.Z.tar.gz` 离线安装（与 `--version` 互斥） |
+| `--archive <file>` | 传入本地 `raw.zip` 行情归档，跳过在线下载 |
+| `--data-root <path>` | 透传至部署脚本：自定义数据根目录 |
+| `--token-file <path>` | 透传至部署脚本：指定 Tushare token 文件 |
+| `--force-config` | 透传至部署脚本：强制覆盖已有 `dashu-run.local.yaml` |
+| `--skip-data` / `--skip-verify` | 透传至部署脚本：跳过自动数据初始化 / 可用性验证 |
+| `--dry-run` / `--non-interactive` | 透传至部署脚本：仅预览计划 / 非交互执行 |
 
-```bash
-# 指定安装目标父目录（默认 ~/AshareDashu）
-curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install.sh | sh -s -- --dir ~/MyDashu
-
-# 指定安装特定发行包版本（默认下载 v0.2.13）
-curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install.sh | sh -s -- --version v0.2.13
-
-# 从本地发行包安装（离线部署或发布前预检，跳过网络下载发行包）
-curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install.sh | sh -s -- --bundle /path/to/dashu-latest.tar.gz
-
-# 本地若已有 raw.zip 行情归档，直接旁路导入跳过 1.8GB 网络下载
-curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install.sh | sh -s -- --archive /path/to/raw.zip
-```
-
-### 终端用户部署流程
-1. **免密下载**：自动从公开 Release 下载 ~1.4MB 生产发布包解压至目标目录；
-2. **生产依赖同步**：通过 `uv` 锁定安装轻量生产依赖（自动排除 `tests/` 与开发测试包）；
-3. **数据自动就绪**：自动从公开 Release 恢复 1.8GB Raw 归档行情（支持断点续传与网络重试）并构建 Cache 数据库；
-4. **端到端可用性验证**：
-   - 自动运行 125 交易日半年期震荡回测（收益率 +9.38%，最大回撤 -10.88%）；
-   - 自动运行空仓实盘日扫可用性核验（生成买入意图建议与 HTML 报告）；
-   - 打印清晰的四项就绪卡片与实盘账户配置操作指引。
+部署流程：下载公开 CLI 发行包 → 通过 `uv` 同步生产依赖 → 自动恢复 Raw 归档并构建 Cache 数据库 → 自动运行震荡期基准回测与空仓实盘扫描核验。
 
 ---
 
-## 二、开发者模式（开发与协同）
+<a id="dev-install"></a>
 
-适用于参与 Dashu 策略或工具链核心开发的协作者。
+## 二、开发者模式安装 (`install-dev.sh`)
 
-### 权限前置准备
-本项目核心仓库为私有仓库：
-- 开发者**不需要也不应向任何人索取 Token/PAT**；
-- 请联系项目 Owner（`Dashu-Strategy`）将你的个人 GitHub 账号添加为协作者（Collaborator）；
-- 获得授权后，直接使用你自己的 GitHub 账号即可完成全流程部署。
+适用于拥有私有仓库协作者权限（Collaborator）的开发者。脚本自动检测或补齐 `gh`（固定版本 `2.62.0`，安装至 `~/.local/bin/gh`）、引导浏览器一次性授权（`gh auth login --web`）、克隆 4 个核心仓库并同步开发环境。
 
-### 开发者安装命令
-```bash
+```sh
 curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install-dev.sh | sh
 ```
 
-### 开发者部署流程
-1. **环境预检**：检查系统架构、`git`、`curl` 及 macOS Xcode Command Line Tools；
-2. **自动补齐 GitHub CLI (`gh`)**：若当前环境缺失 `gh`，自动从官方 Release 下载解压安装至 `~/.local/bin/gh`；
-3. **个人账号认证**：检测 `gh auth status`。未登录时引导通过浏览器完成一次性设备码授权（`gh auth login --web`），自动绑定 Git 凭据集成；
-4. **拉取 4 仓源码**：自动克隆 `AshareDashuStrategy`、`BrokerAccount`、`TushareDataDownloader`、`AshareDashuCacheBuilder`；
-5. **开发依赖同步与验证**：各工程 `uv sync` 同步包含测试与开发环境的全量依赖，生成本地配置并完成基准验证。
+常用参数：
+
+- `--dir <path>`：目标父目录（**默认 `${PWD}`**，克隆至 `${PWD}/AshareDashuStrategy` 等，注意与 `install.sh` 默认 `~/AshareDashu` 不同）。
+- `--non-interactive`：非交互执行；未登录或缺参数时直接报错退出。
+- 其余未知参数透传至 `AshareDashuStrategy/deploy/deploy.py --mode dev`（如 `--data-root`、`--force-config`、`--skip-data`、`--skip-verify`、`--dry-run`）。
+
+前置工具：macOS 需要 `unzip`（与 Xcode Command Line Tools），Linux 需要 `tar`，均需 `git` 与 `curl`。
 
 ---
 
-## 三、Web 独立安装
+<a id="web-install"></a>
 
-本节旧版命令用于非生产测试。生产请按下方正式包校验流程执行，禁止以清空数据方式升级。
+## 三、Web 服务安装与升级 (`install-web.sh`)
 
-Web 包独立于 CLI 包发布。`install-web.sh` 会读取 `web-release.json`，下载固定版本的 CLI 运行时，再解压 Web 代码；Web 包本身不复制四个运行时仓库。
+`install-web.sh` 不使用 `/releases/latest`；它会读取 Web 包内 `web-release.json` 获取配套的 `cli_version`、`cli_asset` 与 `cli_sha256`（**无硬编码固定 CLI 默认版本**）。
 
-```bash
+### 常用在线与离线命令
+
+```sh
+# 显式指定版本安装（建议总是显式传 --version；以实际正式发布版为准）
 curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install-web.sh | sh -s -- \
-  --dir ~/AshareDashu-web --version web-v0.2.29
-```
+  --dir ~/AshareDashu-web --version "$WEB_VERSION"
 
-默认版本固定为 `web-v0.2.29`，不使用 `/releases/latest`。CLI 默认固定为 `v0.2.13`，避免备份工具发行改变下载目标。重复安装/回归使用本地缓存资产：
-
-```bash
-install-web.sh --dir ~/AshareDashu-web \
-  --bundle ~/dashu-release-cache/web/dashu-web-v0.2.29.tar.gz \
-  --cli-bundle ~/dashu-release-cache/cli/dashu-v0.2.13.tar.gz \
+# 使用本地已缓存资产离线安装/升级（注意本地脚本需用 sh ./install-web.sh）
+sh ./install-web.sh --dir ~/AshareDashu-web \
+  --bundle ~/dashu-release-cache/web/dashu-web-vX.Y.Z.tar.gz \
+  --cli-bundle ~/dashu-release-cache/cli/dashu-vX.Y.Z.tar.gz \
   --skip-data
 ```
 
-安装后 Web 在 `http://<host>:8080` 提供服务。首次安装无活跃超级管理员时会自动生成唯一随机强密码管理员并打印在安装日志中（请登录后及时修改）；后续升级自动跳过，不会重置已有账号。
+### 参数与环境变量
 
-### 常见安装与升级场景
+| 参数 / 环境变量 | 说明 |
+|---|---|
+| `--dir <path>` | Web 安装根目录（非空目录须包含 `.env`，否则报 `TARGET_INCOMPLETE`） |
+| `--env <UAT\|PROD>` | 指定环境类型；未传时读取 `DASHU_ENV_NAME`（默认 `UAT`） |
+| `--version <web-vX.Y.Z>` | 显式指定 Web 发行包版本 |
+| `--web-sha256 <hex>` | Web 发行包 SHA-256 校验值（`PROD` 必传） |
+| `--cli-version <vX.Y.Z>` | 可选覆盖配套 CLI 版本 |
+| `--bundle <file>` / `--cli-bundle <file>` | 指定本地 Web / CLI 发行包路径 |
+| `--backup-config <abs-path>` | 已有 `PROD` 根升级必传：控制停服、加密备份、交接与复服 |
+| `--skip-data` | 日常升级常用：保留现有 Web 数据与 Raw/Cache |
+| `--skip-raw-update` / `--raw-tag <tag>` | 控制 Raw 更新行为与目标归档标签 |
+| `--archive <file>` | 使用本地 `raw.zip` 离线导入 |
+| `--non-interactive` | 非交互兼容参数 |
 
-- **全新安装（在线拉取 Raw 并构建 Cache）**：
-  ```bash
-  curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install-web.sh | sh -s -- \
-    --dir ~/AshareDashu-web --version web-v0.2.29 --update-raw
-  ```
-- **全新安装（使用本地 `raw.zip` 离线导入）**：
-  ```bash
-  curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install-web.sh | sh -s -- \
-    --dir ~/AshareDashu-web --version web-v0.2.29 --archive /path/to/raw.zip
-  ```
-- **日常升级（保留 Web 数据 + 保留 Raw/Cache，最常用）**：
-  ```bash
-  curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install-web.sh | sh -s -- \
-    --dir ~/AshareDashu-web --version web-v0.2.29 --skip-data
-  ```
-- **升级并更新/重建 Raw/Cache（保留 Web 数据）**：
-  ```bash
-  # 如需彻底重做行情，先停服并执行：rm -rf ~/AshareDashu-web/AshareDashuStrategy/data/*
-  curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install-web.sh | sh -s -- \
-    --dir ~/AshareDashu-web --version web-v0.2.29 --update-raw
-  ```
-- **升级并重置 Web 数据（保留 Raw/Cache）**：
-  ```bash
-  cd ~/AshareDashu-web
-  docker compose -f DashuWeb/deploy/compose.release.yml down
-  cp data/tushare.token /tmp/tushare.token.bak && rm -rf data/*
-  mkdir -p data && mv /tmp/tushare.token.bak data/tushare.token && chmod 600 data/tushare.token
-  curl -fsSL https://raw.githubusercontent.com/Dashu-Strategy/dashu-installer/main/install-web.sh | sh -s -- \
-    --dir ~/AshareDashu-web --version web-v0.2.29 --skip-data
-  ```
-- **Web 数据与 Raw/Cache 全部清空重建**：停服后执行 `rm -rf ~/AshareDashu-web/data/* ~/AshareDashu-web/AshareDashuStrategy/data/*`，再按「全新安装」命令执行，并重新注入 `data/tushare.token` 与 `configs/email.credential`。
+### 常见场景（与安全红线）
 
-### 生产环境 (`PROD`) 自动识别与安全护栏
+- **日常升级（保留 Web 数据与 Raw/Cache）**：传 `--skip-data`。
+- **首次安装**：按环境准备 `.env`（首次 `PROD` 须设置 `DASHU_INGRESS_MODE=public` 或 `lan`，否则报 `INGRESS_MODE_REQUIRED`）。安装后访问 `http://<host>:8080`，首次无超级管理员时自动生成随机强密码并打印在安装日志中。
+- **高危数据重置 / 生产 rebuild**：**禁止直接 `rm -rf data/*` 后重跑本脚本**（会被 `TARGET_INCOMPLETE` / `EXISTING_PROD` 护栏拒绝，且绕过备份窗口）。请遵循 `DashuWeb/docs/deployment.md` 与 `DashuWeb/docs/runbooks/production-rebuild.md` 执行。
 
-先固定安装器的 Git 提交，取得正式回取输出的版本与 Web 摘要。首次安装指定 `--env PROD`。已有生产根按 `.env` 自动识别，拒绝降级。两种安装均须显式指定 `--version` 和 `--web-sha256`。已有生产根还须提供绝对路径 `--backup-config`，由升级控制器完成停服、加密备份、交接和复服。
-
-## 支持平台
-
-- macOS（Apple Silicon arm64 / Intel x86_64）
-- Linux（x86_64 / arm64）
-
-### PRD 备份工具安装
-
-从指定 backup-vX.Y.Z Release 安装。目标目录须由运行账户可写。
-
-```sh
-curl -fsSL "https://github.com/Dashu-Strategy/dashu-installer/releases/download/$BACKUP_VERSION/install-backup.sh" | sh -s -- --version "$BACKUP_VERSION"
-```
-
-支持 `--dir`、`--bundle` 与 `--sha256-file` 成对离线安装，以及 `--rollback <版本>`。配置与凭据保留在安装根的 config 和 credentials 目录。
-
-## PRD 正式包校验
-
-生产安装使用已从 GitHub 回取并校验的版本化 Web 和 CLI 包。安装器要求显式指定 `--version` 和 `--web-sha256`。摘要来自独立回取验证结果。可用 `--bundle` 和 `--cli-bundle` 指定缓存文件。已有 PROD 还须提供绝对路径 `--backup-config`。
-
-新格式要求 Web 和 CLI 清单的源码身份及版本绑定一致。旧包仅适用于非生产历史用途。默认版本保持不变，正式生产必须显式指定新版本。
-
-## 生产发布交接
-
-使用正式版本资产及其 SHA-256，固定安装器提交。按 DashuWeb 的 production-rebuild 手册准备环境和备份配置。已有 PROD 升级使用 install-web.sh 的 --env PROD、--skip-data、--version、--web-sha256、--bundle、--cli-bundle 和 --backup-config 参数。先确认备份锁与维护窗口。03:30 旧任务退役后保留独立备份定时器。实际密钥由受控渠道提供。
-
-生产交接时先从已批准的完整提交回取安装器，核对其 SHA-256。以下变量均为待填的已验证值，候选包不得用于生产。
+### 生产环境 (`PROD`) 交接校验示例
 
 ```sh
 git -C "$INSTALLER_REPO" show "$INSTALLER_SHA:install-web.sh" > "$HANDOFF/install-web.sh"
@@ -176,4 +122,49 @@ sh "$HANDOFF/install-web.sh" --dir "$SITE_ROOT" --env PROD --skip-data \
   --bundle "$WEB_BUNDLE" --cli-bundle "$CLI_BUNDLE" --backup-config "$BACKUP_CONFIG"
 ```
 
-BACKUP_CONFIG 使用受控的绝对路径。安装前确认 Web 清单绑定的 CLI 摘要与 CLI_SHA256 一致。运行手册中的检查并取得生产操作授权后才执行安装命令。03:30 旧任务退役需单独核对，不自动改写 crontab。
+---
+
+<a id="backup-install"></a>
+
+## 四、独立备份工具安装 (`install-backup.sh`)
+
+从显式 `backup-vX.Y.Z` Release 安装（不接受预发布后缀；默认目录 **`/opt/dashu-backup`**）：
+
+```sh
+curl -fsSL "https://github.com/Dashu-Strategy/dashu-installer/releases/download/$BACKUP_VERSION/install-backup.sh" | sh -s -- --version "$BACKUP_VERSION"
+```
+
+- **强前置依赖**：**Python 3.12（精确匹配）**、`age` 命令行工具、宿主机 Python `PyYAML`（`import yaml`）。
+- **常用参数**：`--dir <path>`（默认 `/opt/dashu-backup`）、`--bundle <file>` + `--sha256-file <file>`（成对离线安装）、`--rollback <backup-vX.Y.Z>`（目标版本须已存在于 `<dir>/releases/`，会执行导入健康检查并原子切换 `current` 软链）。
+- **首次初始化**：创建 `config/` 与 `credentials/`（权限 `0700`）并生成默认 `enabled: false` 的 `config/prd.yml`（权限 `0600`）。
+
+---
+
+<a id="prerequisites"></a>
+
+## 五、宿主机前置依赖总表
+
+| 脚本 | 必选依赖 | 补充说明 |
+|---|---|---|
+| `install.sh` | `curl`、`tar` | 自动安装 `uv`；免 GitHub 账号 |
+| `install-dev.sh` | `git`、`curl`、macOS `unzip` / Linux `tar` | 自动补齐 `gh` 至 `~/.local/bin/gh` |
+| `install-web.sh` | `python3`、`tar`、`docker`、`docker compose`（在线下载另需 `curl`） | 已有 `PROD` 升级另需 `age` + `PyYAML`；首次 `PROD` 需 `DASHU_INGRESS_MODE` |
+| `install-backup.sh` | **Python 3.12**、`age`、`PyYAML` | 目标 `--dir` 须由运行账户可写 |
+
+---
+
+<a id="troubleshooting"></a>
+
+## 六、常见安装报错排查
+
+| 错误码 / 提示 | 原因与处理 |
+|---|---|
+| `XCODE_CLT_MISSING` | macOS 缺少命令行工具，执行 `xcode-select --install` 后重试 |
+| `CURL_MISSING` | 系统缺少 `curl`，使用包管理器安装或改用离线 `--bundle` |
+| `ARG_CONFLICT` | 同时传入了 `--bundle` 与 `--version`，两者互斥，请只保留一个 |
+| `TARGET_INCOMPLETE` | `install-web.sh` 指定的非空 `--dir` 缺少 `.env`，请确认目录路径或勿删 `.env` |
+| `INGRESS_MODE_REQUIRED` | 首次 `PROD` 安装未在 `.env` 配置 `DASHU_INGRESS_MODE=public` 或 `lan` |
+| `UPGRADE_RUNTIME_MISSING` | 已有 `PROD` 升级缺少 `age` 或宿主机 Python `PyYAML` |
+| `Python 3.12 and age required` | `install-backup.sh` 未检测到精确 Python 3.12 或 `age` |
+| `REPO_ACCESS_DENIED` | 开发者账号尚未被添加为私有仓库 Collaborator，请联系 Owner 授权 |
+| `WEB_SHA_MISMATCH` / `CLI_SHA_MISMATCH` | 下载资产 SHA-256 与预期不符，请核对版本与摘要并重新下载 |

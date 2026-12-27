@@ -7,4 +7,5 @@
 - **强弱模型分工**：中大型/跨模块变更遵循“强模型规划 → 用户确认 → 弱模型执行”；遇计划外分歧或阻塞立即停下交回强模型。
 - **分支规范（C1）**：`main` 为稳定主干；使用语义化短分支（`feat/`、`fix/`、`ops/`、`docs/`），PR 合并后删除。
 - **本地门禁**：对修改的 shell 脚本执行 `sh -n install.sh install-web.sh install-dev.sh install-backup.sh`。
+- **上手文档同步**：改动脚本参数、默认路径、前置依赖或校验语义时，按 [两类上手文档变更同步门禁](../AshareDashuStrategy/docs/00-governance/change-control.md#onboarding-doc-sync) 同步更新 `README.md`。
 - **105 主机访问红线**：未经用户明确指令，不得对 `192.168.10.105`（UAT/PRD）执行任何操作（含只读 SSH）。

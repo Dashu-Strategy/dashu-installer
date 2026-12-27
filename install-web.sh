@@ -279,9 +279,9 @@ PYMETA
   else
     mkdir -p "$TARGET_DIR"
     log "解压 CLI 运行时…"
-    tar -xzf "$CLI_ARCHIVE" -C "$TARGET_DIR"
+    tar -xzm -f "$CLI_ARCHIVE" -C "$TARGET_DIR"
     log "解压 Web 包…"
-    tar -xzf "$WEB_ARCHIVE" -C "$TARGET_DIR"
+    tar -xzm -f "$WEB_ARCHIVE" -C "$TARGET_DIR"
   fi
 
   INNER="$TARGET_DIR/DashuWeb/deploy/install-web.sh"
